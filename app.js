@@ -5,7 +5,7 @@ require('dotenv').config()
 
 const productRouter = require('./routers/product-router')
 
-app.use('/products', productRouter)
+app.use('/product', productRouter)
 
 
 
