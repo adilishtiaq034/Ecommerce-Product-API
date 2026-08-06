@@ -1,83 +1,103 @@
-let products = [];
+const Product = require("../models/product");
 
-function getAllProducts(req, res) {
-    res.status(200).json({
-        message: "All products fetched successfully",
-        products: products
-    });
-} 
+async function getAllProducts(req, res) {
+    try {
+        const products = await Product.find();
 
-function getProductById(req, res) {
+        res.status(200).json({
+            message: "All Products",
+            products
+        });
 
-    const id = req.params.id;
-    const product = products.find((p)=>{
-        return p.id == id
-    })
-
-    if (!product) {
-        return res.status(404).json({
-            message: "Product not found"
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
         });
     }
-
-    res.status(200).json({
-        message: "Product fetched successfully",
-        product: product
-    });
-
-} 
-
-function addProduct(req, res) {
-
-    const newproduct = req.body;
-    products.push(newproduct);
-    res.status(201).json({
-        message: "Product added successfully",
-        product: newproduct
-    });
 }
 
-function updateProduct(req, res) {
-    
-    const id = req.params.id; 
-    const product= products.find((p)=>{
-        return p.id == id
-    })
+async function getProductById(req, res) {
+    try {
+        const product = await Product.findById(req.params.id);
 
-    if (!product) {
-        return res.status(404).json({
-            message: "Product not found"
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json(product);
+
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
         });
     }
-    const updatedProduct = req.body; 
-    
-    product.name = updatedProduct.name 
-    product.price = updatedProduct.price
-    product.stock = updatedProduct.stock
-
-    res.status(200).json({
-        message: "Product updated successfully",
-        product: product
-    });
 }
 
-function deleteProduct(req, res) {
-    const id = req.params.id;
-    const productlength = products.length;
-    products = products.filter((p)=>{
-        return p.id != id
-    });
-    if(productlength === products.length){
-        return res.status(404).json({
-            message: "Product not found"
+async function addProduct(req, res) {
+    try {
+        const product = await Product.create(req.body);
+
+        res.status(201).json({
+            message: "Product created successfully",
+            product
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
         });
     }
-    res.status(200).json({
-        message: "Product deleted successfully"
-    });
+}
 
+async function updateProduct(req, res) {
+    try {
+        const product = await Product.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true }
+        );
 
-} 
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Product updated successfully",
+            product
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
+    }
+}
+
+async function deleteProduct(req, res) {
+    try {
+        const product = await Product.findByIdAndDelete(req.params.id);
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Product deleted successfully",
+            product
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
+    }
+}
 
 module.exports = {
     getAllProducts,
